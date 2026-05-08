@@ -3,13 +3,16 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
+# Unused: left over from Gemini; the app now uses Groq (see rag/generator.py).
+# GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
 CHROMA_PERSIST_PATH = os.getenv("CHROMA_PERSIST_PATH", "./chroma_db")
 COLLECTION_NAME = os.getenv("COLLECTION_NAME", "passport_knowledge_base")
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
-LLM_MODEL = os.getenv("LLM_MODEL", "gemini-2.0-flash")   # updated model name
+# Unused: left over from Gemini.
+# LLM_MODEL = os.getenv("LLM_MODEL", "gemini-2.0-flash")   # updated model name
 MAX_RETRIEVED_CHUNKS = int(os.getenv("MAX_RETRIEVED_CHUNKS", 5))
-MEMORY_WINDOW_SIZE = int(os.getenv("MEMORY_WINDOW_SIZE", 10))
+# Unused: SessionMemory() is created without it and uses its own default of 10.
+# MEMORY_WINDOW_SIZE = int(os.getenv("MEMORY_WINDOW_SIZE", 10))
 DEFAULT_LANGUAGE = os.getenv("DEFAULT_LANGUAGE", "en")
 
 CHUNK_SIZE = 400

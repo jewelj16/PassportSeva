@@ -39,10 +39,12 @@ st.set_page_config(
 
 import subprocess
 
+CHUNKS_PATH = Path("data/processed/chunks.jsonl")
+
 @st.cache_resource(show_spinner=False)
 def initialize_kb():
     marker_file = Path("kb_ready.txt")
-    if not marker_file.exists():
+    if not marker_file.exists() or not CHUNKS_PATH.exists():
         with st.spinner("Building Knowledge Base... This may take a minute on first run."):
             try:
                 result = subprocess.run(
@@ -307,17 +309,15 @@ if not st.session_state["language_selected"]:
 # ── RAG pipeline (cached) ─────────────────────────────────────────────────────
 @st.cache_resource(show_spinner="Loading knowledge base... this may take a minute on first run.")
 def load_rag_pipeline():
-    from rag.loader import DocumentLoader
-    from rag.chunker import SmartChunker
+    import json
     from rag.embedder import EmbeddingEngine
     from rag.vectorstore import PassportVectorStore
     from rag.retriever import HybridRetriever
 
-    loader = DocumentLoader("data/raw", "passport_docs")
-    chunker = SmartChunker()
+    with open(CHUNKS_PATH, encoding="utf-8") as f:
+        chunks = [json.loads(line) for line in f if line.strip()]
+
     embedder = EmbeddingEngine()
-    docs = loader.load_all()
-    chunks = chunker.chunk_documents(docs)
     vectorstore = PassportVectorStore(embedder)
     vectorstore.add_chunks(chunks)
     retriever = HybridRetriever(vectorstore, chunks)
@@ -327,11 +327,12 @@ def load_rag_pipeline():
 retriever, vectorstore = load_rag_pipeline()
 
 from translation.translator import BilingualTranslator
-from agents.router import IntentRouter
+# Unused: intent was computed but never passed to the retriever or the LLM.
+# from agents.router import IntentRouter
 from rag.generator import ResponseGenerator
 
 translator = BilingualTranslator()
-router = IntentRouter()
+# router = IntentRouter()
 
 lang = st.session_state["language"]
 generator = ResponseGenerator(language=lang)
@@ -478,7 +479,7 @@ if user_input and user_input.strip():
 
     with st.spinner(get_ui_text("thinking")):
         english_query = translator.translate_query_for_retrieval(query, lang)
-        intent = router.classify(english_query)
+        # intent = router.classify(english_query)
         chunks = retriever.retrieve(english_query, n_results=MAX_RETRIEVED_CHUNKS)
         history = st.session_state["memory"].get_history()
         result = generator.generate(english_query, chunks, history)
@@ -487,7 +488,7 @@ if user_input and user_input.strip():
         if lang == "hi" and translator.detect_language(answer) == "en":
             answer = translator.to_hindi(answer)
 
-        st.session_state["memory"].add_turn(query, answer, lang, intent)
+        st.session_state["memory"].add_turn(query, answer, lang)
 
         # Store answer + sources as a tuple so render_message can handle them cleanly
         sources = result.get("sources", [])[:3]

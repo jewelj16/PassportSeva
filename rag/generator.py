@@ -61,8 +61,9 @@ If you cannot answer from context, say so clearly.
             return {
                 "answer": answer,
                 "sources": sources,
-                "confidence": self._assess_confidence(retrieved_chunks),
-                "retrieved_count": len(retrieved_chunks)
+                # Unused: app.py only reads "answer" and "sources".
+                # "confidence": self._assess_confidence(retrieved_chunks),
+                # "retrieved_count": len(retrieved_chunks)
             }
 
         except Exception as e:
@@ -72,7 +73,7 @@ If you cannot answer from context, say so clearly.
                 if self.language == "hi" else
                 f"Unable to answer right now ({e}). Please visit passportindia.gov.in or call 1800-258-1800."
             )
-            return {"answer": fallback, "sources": [], "confidence": "low"}
+            return {"answer": fallback, "sources": []}
 
     def _build_context(self, chunks: list) -> str:
         if not chunks:
@@ -82,8 +83,9 @@ If you cannot answer from context, say so clearly.
             for i, c in enumerate(chunks, 1)
         )
 
-    def _assess_confidence(self, chunks: list) -> str:
-        if not chunks:
-            return "low"
-        avg = sum(c.get("score", 0) for c in chunks) / len(chunks)
-        return "high" if avg > 0.75 else "medium" if avg > 0.5 else "low"
+    # Unused: the confidence label was computed but never shown or acted on.
+    # def _assess_confidence(self, chunks: list) -> str:
+    #     if not chunks:
+    #         return "low"
+    #     avg = sum(c.get("score", 0) for c in chunks) / len(chunks)
+    #     return "high" if avg > 0.75 else "medium" if avg > 0.5 else "low"
